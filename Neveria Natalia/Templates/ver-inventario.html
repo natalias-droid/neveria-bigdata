@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario - Nevería Big Data</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff0f6 0%, #ffe8f5 50%, #ffd6ef 100%);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #e91e8c, #f06292) !important;
+            box-shadow: 0 2px 10px rgba(233,30,140,0.3);
+        }
+        .navbar-brand {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.4rem;
+            color: white !important;
+        }
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .section-title {
+            font-family: 'Pacifico', cursive;
+            color: #e91e8c;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        .table thead th {
+            background: linear-gradient(90deg, #e91e8c, #f06292);
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand">🍦 Nevería Big Data</span>
+            <a href="/" class="btn btn-light btn-sm" style="color:#e91e8c; font-weight:700;">
+                <i class="fa-solid fa-chart-line me-1"></i>Volver al Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+
+        <h1 class="section-title">Inventario de Productos</h1>
+
+        <div class="card p-4">
+            <div class="table-responsive">
+                <table id="tablaInventario" class="table table-striped table-bordered" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sabor</th>
+                            <th>Categoría</th>
+                            <th>Sucursal</th>
+                            <th>Stock</th>
+                            <th>Precio ($)</th>
+                            <th>Ventas del Mes</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <script>
+        $(document).ready(function() {
+            $('#tablaInventario').DataTable({
+                "ajax": "/api/datos",
+                "columns": [
+                    { "data": "id" },
+                    { "data": "sabor" },
+                    { "data": "categoria" },
+                    { "data": "sucursal" },
+                    { "data": "stock" },
+                    { "data": "precio" },
+                    { "data": "ventas_mes" }
+                ],
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+        });
+    </script>
+</body>
+</html>

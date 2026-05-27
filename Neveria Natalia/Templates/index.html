@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Nevería Big Data</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff0f6 0%, #ffe8f5 50%, #ffd6ef 100%);
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #e91e8c, #f06292) !important;
+            box-shadow: 0 2px 10px rgba(233,30,140,0.3);
+        }
+        .navbar-brand {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.4rem;
+            color: white !important;
+        }
+        .card-kpi {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card-kpi:hover { transform: translateY(-5px); }
+        .card-kpi .card-body { padding: 1.8rem; }
+        .card-kpi i { font-size: 2.5rem; margin-bottom: 10px; }
+        .card-kpi h2 { font-size: 2.2rem; font-weight: 700; margin: 0; }
+        .card-kpi h6 { font-size: 0.85rem; opacity: 0.9; margin-bottom: 8px; }
+        .bg-pink    { background: linear-gradient(135deg, #e91e8c, #f48fb1); color: white; }
+        .bg-mint    { background: linear-gradient(135deg, #00897b, #4db6ac); color: white; }
+        .bg-peach   { background: linear-gradient(135deg, #fb8c00, #ffb74d); color: white; }
+        .bg-violet  { background: linear-gradient(135deg, #7b1fa2, #ba68c8); color: white; }
+        .chart-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            background: white;
+        }
+        .chart-card .card-title {
+            font-family: 'Pacifico', cursive;
+            color: #e91e8c;
+            font-size: 1.1rem;
+        }
+        .section-title {
+            font-family: 'Pacifico', cursive;
+            color: #e91e8c;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand">Nevería Big Data</span>
+            <a href="/ver-inventario" class="btn btn-light btn-sm" style="color:#e91e8c; font-weight:700;">
+                <i class="fa-solid fa-list me-1"></i>Ver Inventario
+            </a>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+
+        <h1 class="section-title">Panel de Control</h1>
+
+        <!-- Tarjetas KPI -->
+        <div class="row text-center mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="card card-kpi bg-pink h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-ice-cream"></i>
+                        <h6>Total de Productos</h6>
+                        <h2 id="card-total-productos">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-kpi bg-mint h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <h6>Promedio de Stock</h6>
+                        <h2 id="card-promedio-stock">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-kpi bg-peach h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-store"></i>
+                        <h6>Sucursales Activas</h6>
+                        <h2 id="card-sucursales">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-kpi bg-violet h-100">
+                    <div class="card-body">
+                        <i class="fa-solid fa-trophy"></i>
+                        <h6>Récord de Ventas</h6>
+                        <h2 id="card-record">-</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficas -->
+        <div class="row">
+            <div class="col-md-7 mb-4">
+                <div class="card chart-card p-4 h-100">
+                    <h5 class="card-title text-center mb-4">Ventas por Sucursal</h5>
+                    <canvas id="graficaSucursales"></canvas>
+                </div>
+            </div>
+            <div class="col-md-5 mb-4">
+                <div class="card chart-card p-4 h-100">
+                    <h5 class="card-title text-center mb-4">Ventas por Categoría</h5>
+                    <canvas id="graficaCategorias"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+
+            // Tarjetas KPI
+            $.getJSON('/api/stats', function(data) {
+                if (data.success) {
+                    $('#card-total-productos').text(data.total_productos);
+                    $('#card-promedio-stock').text(data.promedio_stock + " uds.");
+                    $('#card-sucursales').text(data.sucursales_activas);
+                    $('#card-record').text(data.record_ventas + " ventas");
+                }
+            });
+
+            // Gráfica de barras: Ventas por Sucursal
+            $.getJSON('/api/grafica/sucursales', function(apiData) {
+                const ctx = document.getElementById('graficaSucursales').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: apiData.labels,
+                        datasets: [{
+                            label: 'Ventas del Mes',
+                            data: apiData.data,
+                            backgroundColor: 'rgba(233,30,140,0.6)',
+                            borderColor: 'rgba(233,30,140,1)',
+                            borderWidth: 2,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        scales: { y: { beginAtZero: true } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            });
+
+            // Gráfica de pastel: Ventas por Categoría
+            $.getJSON('/api/grafica/categorias', function(apiData) {
+                const ctx = document.getElementById('graficaCategorias').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: apiData.labels,
+                        datasets: [{
+                            data: apiData.data,
+                            backgroundColor: [
+                                'rgba(233,30,140,0.8)',
+                                'rgba(0,137,123,0.8)',
+                                'rgba(251,140,0,0.8)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
